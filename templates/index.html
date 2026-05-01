@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Forgery Detection System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(120deg, #e0eafc, #cfdef3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 900px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            width: 40%;
+            background: linear-gradient(160deg, #0f2027, #203a43, #2c5364);
+            color: #ffffff;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .left-panel h1 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .left-panel p {
+            font-size: 15px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .left-panel ul {
+            margin-top: 20px;
+            padding-left: 20px;
+        }
+
+        .left-panel ul li {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            width: 60%;
+            padding: 40px;
+        }
+
+        .right-panel h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .file-input {
+            width: 100%;
+            border: 2px dashed #b0b0b0;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .file-input input {
+            display: none;
+        }
+
+        .file-input label {
+            cursor: pointer;
+            color: #2980b9;
+            font-weight: 600;
+        }
+
+        .file-input span {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #555555;
+        }
+
+        button {
+            padding: 12px 32px;
+            border: none;
+            background: #2980b9;
+            color: #ffffff;
+            font-size: 15px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1f6391;
+        }
+
+        /* RESULT SECTION */
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f4f6f8;
+        }
+
+        .result-box h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .real {
+            background: #fcfcfc;
+            color: #ffffff;
+        }
+
+        .fake {
+            background: #ffffff;
+            color: #ffffff;
+        }
+
+        .confidence {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #dddddd;
+            border-radius: 10px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+        }
+
+        .result-image {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .result-image img {
+            max-width: 280px;
+            border-radius: 8px;
+            border: 1px solid #cccccc;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #777777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <h1>Forgery Detection</h1>
+        <p>
+            A deep learning based system for detecting manipulated or forged images.
+            The model analyzes visual artifacts and inconsistencies to classify images
+            as real or fake.
+        </p>
+
+        <ul>
+            <li>CNN and Transfer Learning</li>
+            <li>Image-based forensic analysis</li>
+            <li>Confidence score prediction</li>
+            <li>Academic research oriented</li>
+        </ul>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <h2>Upload Image for Analysis</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            <div class="file-input">
+                <label for="image">Click here to select an image</label>
+                <input type="file" id="image" name="image" accept="image/*" required>
+                <span>Supported formats: JPG, PNG</span>
+            </div>
+
+            <button type="submit">Analyze Image</button>
+        </form>
+
+        {% if result %}
+        <div class="result-box">
+            <h3>Prediction Result</h3>
+
+            {% if result == "REAL" %}
+                <div class="badge real"></div>
+            {% else %}
+                <div class="badge fake"></div>
+            {% endif %}
+
+            <div class="confidence">
+                Confidence: {{ confidence }}%
+                <div class="progress-bar">
+                    <div class="progress" style="width: {{ confidence }}%;"></div>
+                </div>
+            </div>
+
+            <div class="result-image">
+                <img src="/static/results/prediction.png" alt="Prediction Output">
+            </div>
+        </div>
+        {% endif %}
+
+        <footer>
+            Image Forgery Detection System
+        </footer>
+    </div>
+
+</div>
+
+</body>
+</html>
